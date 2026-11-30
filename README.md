@@ -10,8 +10,8 @@ The server knows the `shared_secret` of every configured account, generates the 
 for each of them and pushes the codes to the browser over WebSockets every time a new 30-second window starts. The
 browser shows one card per account with a countdown bar. The shared secrets never leave the server.
 
-**Live demo:** [app-production-d6a93e88.up.railway.app](https://app-production-d6a93e88.up.railway.app/) (demo accounts
-with made-up secrets).
+**Live demo:** [steam-auth-codes.dsyncerek.dev](https://steam-auth-codes.dsyncerek.dev/) (demo accounts with made-up
+secrets).
 
 ## Features
 
@@ -245,6 +245,7 @@ version from `engines` / `.nvmrc`):
 | Healthcheck    | `/api/health`                                                   |
 | Restart policy | on failure (max 10 retries)                                     |
 | Variables      | `STEAM_ACCOUNTS` (demo accounts); `PORT` is provided by Railway |
+| Domain         | custom domain `steam-auth-codes.dsyncerek.dev`                  |
 
 Do not set `NODE_ENV=production` as a service variable: Railway also passes variables to the build, and `npm ci` would
 then skip the dev dependencies needed to build. To deploy your own copy, create a service from your fork, apply the
