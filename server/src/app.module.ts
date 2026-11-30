@@ -1,17 +1,22 @@
 import { Module } from '@nestjs/common';
-import { ScheduleModule } from '@nestjs/schedule';
+import { ConfigModule } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
-import { join } from 'path';
-import { steamAccounts } from './config/steam-accounts';
+import { join } from 'node:path';
+import { validateEnv } from './config/env';
+import { HealthController } from './modules/health/health.controller';
 import { SteamAccountModule } from './modules/steam-account/steam-account.module';
 
-const clientBuildPath = join(__dirname, '../..', 'client/build');
+export const API_PREFIX = 'api';
 
 @Module({
   imports: [
-    ServeStaticModule.forRoot({ rootPath: clientBuildPath }),
-    ScheduleModule.forRoot(),
-    SteamAccountModule.register(steamAccounts),
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '../../client/dist'),
+      exclude: [`/${API_PREFIX}/{*path}`],
+    }),
+    SteamAccountModule,
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}

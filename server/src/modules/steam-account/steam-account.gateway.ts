@@ -1,17 +1,13 @@
-import { ClassSerializerInterceptor, UseInterceptors } from '@nestjs/common';
-import { SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { SteamAccountService } from './steam-account.service';
-import { SteamAccountsWsResponse } from './ws-responses/steam-accounts-ws-response';
+import { SubscribeMessage, WebSocketGateway, WsResponse } from '@nestjs/websockets';
+import { map, Observable } from 'rxjs';
+import { SteamAccountAuthCode, SteamAccountService } from './steam-account.service';
 
-@WebSocketGateway(+process.env.WEBSOCKET_PORT)
+@WebSocketGateway()
 export class SteamAccountGateway {
   constructor(private readonly steamAccountService: SteamAccountService) {}
 
   @SubscribeMessage('accounts')
-  @UseInterceptors(ClassSerializerInterceptor)
-  public getAccounts(): Observable<SteamAccountsWsResponse> {
-    return this.steamAccountService.steamAccounts$.pipe(map(data => new SteamAccountsWsResponse(data)));
+  public watchAccounts(): Observable<WsResponse<SteamAccountAuthCode[]>> {
+    return this.steamAccountService.watchAuthCodes().pipe(map(data => ({ event: 'accounts', data })));
   }
 }

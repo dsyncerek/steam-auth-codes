@@ -1,0 +1,31 @@
+.section {
+  padding: clamp(var(--gutter) * 4, 8vw, var(--gutter) * 8) calc(var(--gutter) * 2);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 3em);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  word-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.description {
+  margin: var(--gutter) 0 0;
+  color: var(--color-muted);
+  font-size: 1.5em;
+}
+
+.main {
+  background: var(--color-band);
+}
+
+.footer p {
+  margin: 0;
+}
+
+.heart {
+  color: var(--color-danger);
+}

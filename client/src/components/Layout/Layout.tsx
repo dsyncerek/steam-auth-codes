@@ -1,28 +1,21 @@
-import React, { FC, ReactNode } from 'react';
-import { ThemeProvider } from 'styled-components';
-import { theme } from '../../theme/theme';
-import { Footer } from './Footer/Footer';
-import { GlobalStyle } from './GlobalStyle/GlobalStyle';
-import { Header } from './Header/Header';
-import { Section } from './Section/Section';
+import type { FC, ReactNode } from 'react';
+import styles from './Layout.module.css';
 
-type LayoutProps = {
+interface LayoutProps {
   children: ReactNode;
-};
+}
 
 export const Layout: FC<LayoutProps> = ({ children }) => (
-  <ThemeProvider theme={theme}>
-    <>
-      <GlobalStyle />
-      <Section>
-        <Header />
-      </Section>
-      <Section odd={true} as="main">
-        {children}
-      </Section>
-      <Section>
-        <Footer />
-      </Section>
-    </>
-  </ThemeProvider>
+  <>
+    <header className={styles.section}>
+      <h1 className={styles.title}>Steam Auth Codes</h1>
+      <p className={styles.description}>All your Steam Guard codes in one place.</p>
+    </header>
+    <main className={`${styles.section} ${styles.main}`}>{children}</main>
+    <footer className={`${styles.section} ${styles.footer}`}>
+      <p>
+        Created with <span className={styles.heart}>❤</span> by <a href="https://dsyncerek.dev/">dsyncerek</a>.
+      </p>
+    </footer>
+  </>
 );

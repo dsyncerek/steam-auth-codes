@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+
+  --font-sans: 'Ubuntu', system-ui, sans-serif;
+  --font-mono: 'Ubuntu Mono', ui-monospace, monospace;
+  --gutter: 10px;
+  --radius: 20px;
+  --transition: 0.3s;
+
+  --color-bg: light-dark(#f3f5f7, #111318);
+  --color-band: light-dark(#e2e7ed, #1a1e26);
+  --color-card: light-dark(#ffffff, #171a21);
+  --color-border: light-dark(#d3dae2, #2b313c);
+  --color-text: light-dark(#171a21, #eeeeee);
+  --color-muted: light-dark(#56606c, #9aa4af);
+  --color-primary: light-dark(#0072ab, #00adee);
+  --color-danger: light-dark(#c01f1e, #ff5f5c);
+  --shadow-card: light-dark(0 8px 24px rgb(23 26 33 / 8%), none);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition);
+}
+
+a:hover,
+a:focus-visible {
+  border-bottom-color: currentcolor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

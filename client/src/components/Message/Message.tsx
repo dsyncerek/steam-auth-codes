@@ -1,4 +1,12 @@
-import React, { FC } from 'react';
-import { MessageStyled } from './Message.styled';
+import type { FC, ReactNode } from 'react';
+import styles from './Message.module.css';
 
-export const Message: FC = ({ children }) => <MessageStyled>{children}</MessageStyled>;
+interface MessageProps {
+  children: ReactNode;
+}
+
+export const Message: FC<MessageProps> = ({ children }) => (
+  <p className={styles.message} role="status">
+    {children}
+  </p>
+);

@@ -1,10 +1,13 @@
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { config } from 'dotenv';
+import { API_PREFIX, AppModule } from './app.module';
+import { Env } from './config/env';
 
-config();
-
-(async (): Promise<void> => {
-  const AppModule = (await import('./app.module')).AppModule;
+const bootstrap = async (): Promise<void> => {
   const app = await NestFactory.create(AppModule);
-  await app.listen(+process.env.PORT || 5000);
-})();
+  app.setGlobalPrefix(API_PREFIX);
+  app.enableShutdownHooks();
+  await app.listen(app.get(ConfigService<Env, true>).get('PORT', { infer: true }));
+};
+
+void bootstrap();

@@ -1,0 +1,71 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: calc(var(--gutter) * 2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    transform var(--transition);
+}
+
+.card:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 2.6em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.bar {
+  width: 100%;
+  height: calc(var(--gutter) / 2);
+  margin: var(--gutter) 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-border);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+.username {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  margin-top: calc(var(--gutter) / 2);
+  color: var(--color-muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.card[data-ending='true'] .fill {
+  background: var(--color-danger);
+}
+
+.card[data-ending='true'] .username {
+  color: var(--color-danger);
+}

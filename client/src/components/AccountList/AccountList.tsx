@@ -1,16 +1,23 @@
-import React, { FC } from 'react';
-import { SteamAccount } from '../../models/SteamAccount';
-import { AccountDetails } from './AccountDetails/AccountDetails';
-import { AccountListStyled } from './AccountList.styled';
+import type { FC } from 'react';
+import { useNow } from '../../hooks/useNow';
+import type { AccountCode } from '../../models';
+import { AccountCard } from '../AccountCard/AccountCard';
+import styles from './AccountList.module.css';
 
-type AccountListProps = {
-  accounts: SteamAccount[];
+interface AccountListProps {
+  accounts: AccountCode[];
+}
+
+export const AccountList: FC<AccountListProps> = ({ accounts }) => {
+  const now = useNow(1000);
+
+  return (
+    <ul className={styles.list}>
+      {accounts.map(account => (
+        <li key={account.username}>
+          <AccountCard account={account} now={now} />
+        </li>
+      ))}
+    </ul>
+  );
 };
-
-export const AccountList: FC<AccountListProps> = ({ accounts = [] }) => (
-  <AccountListStyled>
-    {accounts.map(account => (
-      <AccountDetails key={account.username} account={account} />
-    ))}
-  </AccountListStyled>
-);

@@ -1,33 +1,23 @@
-import React, { FC, useEffect, useState } from 'react';
+import type { FC } from 'react';
 import { AccountList } from './components/AccountList/AccountList';
 import { Layout } from './components/Layout/Layout';
 import { Message } from './components/Message/Message';
-import { useSocket } from './hooks/useSocket';
-import { SocketStateEnum } from './models/SocketStateEnum';
-import { SteamAccount } from './models/SteamAccount';
+import { useAccounts } from './hooks/useAccounts';
 
 export const App: FC = () => {
-  const [socket, socketState] = useSocket('/');
-  const [accounts, setAccounts] = useState<SteamAccount[]>();
-
-  useEffect(() => {
-    socket.emit('accounts');
-    socket.on('accounts', (accounts: SteamAccount[]) => setAccounts(accounts));
-  }, [socket]);
+  const { status, accounts } = useAccounts();
 
   const renderContent = () => {
-    if (socketState === SocketStateEnum.Loading || !accounts) {
-      return <Message>Loading...</Message>;
+    if (status === 'error') {
+      return <Message>Can&apos;t connect to the server. Retrying&hellip;</Message>;
     }
-    if (socketState === SocketStateEnum.Error) {
-      return <Message>Can't connect to the server!</Message>;
+    if (!accounts) {
+      return <Message>Loading&hellip;</Message>;
     }
-    if (socketState === SocketStateEnum.Connected && accounts.length === 0) {
-      return <Message>No accounts found!</Message>;
+    if (accounts.length === 0) {
+      return <Message>No accounts configured.</Message>;
     }
-    if (socketState === SocketStateEnum.Connected && accounts.length > 0) {
-      return <AccountList accounts={accounts} />;
-    }
+    return <AccountList accounts={accounts} />;
   };
 
   return <Layout>{renderContent()}</Layout>;

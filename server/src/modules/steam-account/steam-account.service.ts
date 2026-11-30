@@ -1,29 +1,38 @@
 import { Injectable } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import { BehaviorSubject } from 'rxjs';
-import { AuthCodeService } from '../auth-code/auth-code.service';
-import { InjectSteamAccounts } from './decorators/inject-steam-accounts.decorator';
-import { SteamAccount } from './entity/steam-account.entity';
+import { ConfigService } from '@nestjs/config';
+import { defer, map, Observable, repeat, startWith, timer } from 'rxjs';
+import { Env, SteamAccount } from '../../config/env';
+import { AuthCode, createAuthCode, msUntilNextPeriod } from '../auth-code/auth-code';
+
+export interface SteamAccountAuthCode {
+  username: string;
+  authCode: AuthCode;
+}
 
 @Injectable()
 export class SteamAccountService {
-  private readonly subject = new BehaviorSubject<SteamAccount[]>([]);
-  public readonly steamAccounts$ = this.subject.asObservable();
+  private readonly steamAccounts: SteamAccount[];
 
-  constructor(
-    private readonly authCodeService: AuthCodeService,
-    @InjectSteamAccounts() private readonly steamAccounts: SteamAccount[],
-  ) {
-    this.handleAuthCodesUpdate();
+  constructor(configService: ConfigService<Env, true>) {
+    this.steamAccounts = configService.get('STEAM_ACCOUNTS', { infer: true });
   }
 
-  @Cron(CronExpression.EVERY_30_SECONDS)
-  private handleAuthCodesUpdate(): void {
-    this.subject.next(
-      this.steamAccounts.map(steamAccount => {
-        const authCode = this.authCodeService.generateAuthCode(steamAccount.sharedSecret);
-        return { ...steamAccount, authCode };
-      }),
+  public get count(): number {
+    return this.steamAccounts.length;
+  }
+
+  public getAuthCodes(): SteamAccountAuthCode[] {
+    return this.steamAccounts.map(({ username, sharedSecret }) => ({
+      username,
+      authCode: createAuthCode(sharedSecret),
+    }));
+  }
+
+  public watchAuthCodes(): Observable<SteamAccountAuthCode[]> {
+    return defer(() => timer(msUntilNextPeriod(Date.now()))).pipe(
+      repeat(),
+      startWith(null),
+      map(() => this.getAuthCodes()),
     );
   }
 }

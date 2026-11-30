@@ -1,19 +1,18 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+import { firstValueFrom, of } from 'rxjs';
+import { describe, expect, it } from 'vitest';
 import { SteamAccountGateway } from './steam-account.gateway';
-import { SteamAccountService } from './steam-account.service';
+import { SteamAccountAuthCode, SteamAccountService } from './steam-account.service';
 
 describe('SteamAccountGateway', () => {
-  let gateway: SteamAccountGateway;
-
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [SteamAccountGateway, { provide: SteamAccountService, useValue: {} }],
+  it('wraps auth codes in the "accounts" event', async () => {
+    const data: SteamAccountAuthCode[] = [{ username: 'lorem', authCode: { code: 'BCDFG', validity: 1000 } }];
+    const moduleRef = await Test.createTestingModule({
+      providers: [SteamAccountGateway, { provide: SteamAccountService, useValue: { watchAuthCodes: () => of(data) } }],
     }).compile();
 
-    gateway = module.get<SteamAccountGateway>(SteamAccountGateway);
-  });
+    const response = await firstValueFrom(moduleRef.get(SteamAccountGateway).watchAccounts());
 
-  it('should be defined', () => {
-    expect(gateway).toBeDefined();
+    expect(response).toEqual({ event: 'accounts', data });
   });
 });
